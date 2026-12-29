@@ -1,4 +1,87 @@
-سلام! YouChatAi ته ښه راغلاست
-زه ستاسو هوښیار مرستیال یم.
 
-پښتو، دري او انګلیسي ملاتړ کوم. 
+<!DOCTYPE html>
+<html lang="ps">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouChatAi</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #212121;
+  color: white;
+}
+header {
+  padding: 20px;
+  font-size: 24px;
+  border-bottom: 1px solid #444;
+}
+main {
+  max-width: 750px;
+  margin: 50px auto;
+  padding: 20px;
+}
+#messages {
+  margin-bottom: 25px;
+}
+.message {
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #303030;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+form {
+  display: flex;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #555;
+  background: #303030;
+  color: white;
+  font-size: 16px;
+  min-width: 0;
+}
+button {
+  background: #10a37f;
+  color: white;
+  border: 0;
+  padding: 14px;
+  border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<header>YouChatAi</header>
+<main>
+<h2>سلام! YouChatAi ته ښه راغلاست</h2>
+<p>زه ستاسو هوښیار مرستیال یم. څنګه مرسته درسره وکړم؟</p>
+<div id="messages"></div>
+<form id="chat">
+<input id="question" placeholder="خپله پوښتنه ولیکئ..." required>
+<button type="submit">لېږل</button>
+</form>
+</main>
+<script>
+document.getElementById("chat").onsubmit = function(e) {
+ e.preventDefault();
+ let q = document.getElementById("question");
+ let box = document.getElementById("messages");
+ let user = document.createElement("div");
+ user.className = "message";
+ user.textContent = "تاسو: " + q.value;
+ box.appendChild(user);
+ let answer = document.createElement("div");
+ answer.className = "message";
+ answer.textContent = "YouChatAi: ستاسو پیغام ترلاسه شو. د AI سیستم لا نه دی نښلول شوی.";
+ box.appendChild(answer);
+ q.value = "";
+};
+</script>
+</body>
+</html>
