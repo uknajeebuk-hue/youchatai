@@ -1,46 +1,112 @@
 <!DOCTYPE html>
-<html lang="ps">
+<html lang="ps" dir="auto">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YouChatAi</title>
 <style>
-body{margin:0;background:#212121;color:white;font-family:Arial}
-header{padding:20px;border-bottom:1px solid #444;font-size:24px}
-main{max-width:750px;margin:40px auto;padding:20px}
-#messages{margin:20px 0}
-.message{background:#303030;padding:14px;margin:10px 0;border-radius:12px}
-form{display:flex;gap:8px}
-input{flex:1;padding:14px;border-radius:10px;min-width:0}
-button{background:#10a37f;color:white;border:0;padding:14px;border-radius:10px}
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 650px;
+  margin: 30px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+}
+h2 { text-align: center; color: #2563eb; }
+#messages {
+  min-height: 300px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+.message { margin: 12px 0; white-space: pre-wrap; }
+.user { color: #2563eb; }
+.bot { color: #16803c; }
+.input-area { display: flex; gap: 8px; }
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+button {
+  padding: 12px 18px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+button:disabled { opacity: 0.6; }
 </style>
 </head>
 <body>
-<header>YouChatAi</header>
-<main>
-<h2>سلام! YouChatAi ته ښه راغلاست</h2>
-<p>زه ستاسو هوښیار مرستیال یم. څنګه مرسته درسره وکړم؟</p>
-<div id="messages"></div>
-<form id="chat">
-<input id="question" placeholder="خپله پوښتنه ولیکئ..." required>
-<button type="submit">لېږل</button>
-</form>
-</main>
+<div class="container">
+  <h2>سلام! YouChatAi ته ښه راغلاست</h2>
+  <p>زه ستاسو هوښیار مرستیال یم. څنګه مرسته درسره وکړم؟</p>
+
+  <div id="messages"></div>
+
+  <div class="input-area">
+    <input id="message" placeholder="خپل پیغام ولیکئ..." />
+    <button id="send" onclick="sendMessage()">لېږل</button>
+  </div>
+</div>
+
 <script>
-document.getElementById("chat").onsubmit=function(e){
-e.preventDefault();
-let q=document.getElementById("question");
-let box=document.getElementById("messages");
-let user=document.createElement("div");
-user.className="message";
-user.textContent="تاسو: "+q.value;
-box.appendChild(user);
-let answer=document.createElement("div");
-answer.className="message";
-answer.textContent="YouChatAi: د AI سیستم لا نه دی نښلول شوی.";
-box.appendChild(answer);
-q.value="";
-};
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const button = document.getElementById("send");
+  const messages = document.getElementById("messages");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const userLine = document.createElement("div");
+  userLine.className = "message user";
+  userLine.textContent = "تاسو: " + message;
+  messages.appendChild(userLine);
+
+  input.value = "";
+  button.disabled = true;
+
+  const botLine = document.createElement("div");
+  botLine.className = "message bot";
+  botLine.textContent = "YouChatAi: ځواب درته برابرووم...";
+  messages.appendChild(botLine);
+
+  try {
+    const response = await fetch(
+      "https://youchatai-2.onrender.com/chat",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "د سرور ستونزه");
+    }
+
+    botLine.textContent = "YouChatAi: " + (data.reply || "ځواب ترلاسه نه شو.");
+  } catch (error) {
+    botLine.textContent = "YouChatAi: ستونزه پېښه شوه. مهرباني وکړئ بیا هڅه وکړئ.";
+  }
+
+  button.disabled = false;
+  messages.scrollTop = messages.scrollHeight;
+}
 </script>
 </body>
 </html> 
